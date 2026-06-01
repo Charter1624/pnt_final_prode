@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, Pressable, Share } from 'react-native'
-import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router'
-import { rankingLiga } from '../../api/ligas'
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, Pressable, Share, Alert } from 'react-native'
+import { Stack, useLocalSearchParams, useFocusEffect, useRouter } from 'expo-router'
+import { rankingLiga, eliminarLiga } from '../../api/ligas'
 import RankingRow from '../../components/RankingRow'
 
 export default function LigaDetalle() {
   const { id } = useLocalSearchParams()
+  const router = useRouter()
   const [data, setData] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -50,6 +51,24 @@ export default function LigaDetalle() {
       message: `Sumate a mi liga "${data.liga.nombre}" del Prode del Mundial con el código: ${data.liga.codigo}`,
     })
 
+  const eliminar = () => {
+    Alert.alert('Eliminar torneo', `¿Seguro que querés eliminar "${data.liga.nombre}"? No se puede deshacer.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await eliminarLiga(id)
+            router.back()
+          } catch (e) {
+            Alert.alert('Error', e.message)
+          }
+        },
+      },
+    ])
+  }
+
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ headerShown: true, title: data.liga.nombre }} />
@@ -65,6 +84,13 @@ export default function LigaDetalle() {
         keyExtractor={(j) => j._id}
         ListEmptyComponent={<Text style={styles.empty}>Sin jugadores todavía</Text>}
         renderItem={({ item, index }) => <RankingRow pos={index + 1} jugador={item} />}
+        ListFooterComponent={
+          data.liga.esCreador ? (
+            <Pressable style={styles.eliminar} onPress={eliminar}>
+              <Text style={styles.eliminarTxt}>🗑️ Eliminar torneo</Text>
+            </Pressable>
+          ) : null
+        }
       />
     </View>
   )
@@ -79,4 +105,6 @@ const styles = StyleSheet.create({
   codigoVal: { color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: 3, marginTop: 4 },
   list: { padding: 12 },
   empty: { textAlign: 'center', color: '#888', marginTop: 30 },
+  eliminar: { marginTop: 24, padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#e23b3b', alignItems: 'center' },
+  eliminarTxt: { color: '#e23b3b', fontWeight: '700' },
 })
