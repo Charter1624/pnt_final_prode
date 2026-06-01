@@ -5,7 +5,11 @@ import Bandera from './Bandera'
 export default function PartidoCard({ partido }) {
   const router = useRouter()
   const { equipoLocal, equipoVisitante, estado, golesLocal, golesVisitante, fecha } = partido
+
   const jugado = estado === 'jugado'
+  // Pendiente pero cuya fecha ya pasó: cerrado para pronosticar (anti-manipulación).
+  const cerrado = !jugado && new Date(fecha).getTime() <= Date.now()
+  const abierto = !jugado && !cerrado
 
   const fechaTxt = new Date(fecha).toLocaleString('es-AR', {
     day: '2-digit',
@@ -14,8 +18,10 @@ export default function PartidoCard({ partido }) {
     minute: '2-digit',
   })
 
+  const meta = jugado ? 'Finalizado' : cerrado ? '🔒 Cerrado' : `${fechaTxt} · tocá para pronosticar`
+
   const contenido = (
-    <View style={styles.card}>
+    <View style={[styles.card, cerrado && styles.cardCerrado]}>
       <View style={styles.row}>
         <View style={styles.team}>
           <Bandera codigo={equipoLocal?.codigoPais} />
@@ -29,11 +35,11 @@ export default function PartidoCard({ partido }) {
           <Bandera codigo={equipoVisitante?.codigoPais} />
         </View>
       </View>
-      <Text style={styles.meta}>{jugado ? 'Finalizado' : `${fechaTxt} · tocá para pronosticar`}</Text>
+      <Text style={[styles.meta, cerrado && styles.metaCerrado]}>{meta}</Text>
     </View>
   )
 
-  if (jugado) return contenido
+  if (!abierto) return contenido
   return (
     <Pressable
       onPress={() =>
@@ -49,6 +55,7 @@ export default function PartidoCard({ partido }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#eee' },
+  cardCerrado: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   team: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
   teamRight: { justifyContent: 'flex-end' },
@@ -56,4 +63,5 @@ const styles = StyleSheet.create({
   nameRight: { textAlign: 'right' },
   score: { fontSize: 16, fontWeight: '800', paddingHorizontal: 10, color: '#208AEF' },
   meta: { fontSize: 12, color: '#888', marginTop: 8 },
+  metaCerrado: { color: '#b00', fontWeight: '600' },
 })

@@ -35,7 +35,8 @@ export default function PartidoDetalle() {
     setCargando(true)
     try {
       await guardarPronostico(id, a, b)
-      Alert.alert('Listo', 'Pronóstico guardado', [{ text: 'OK', onPress: () => router.back() }])
+      // Vuelve a la lista para seguir cargando pronósticos (la lista se refresca sola).
+      router.back()
     } catch (e) {
       Alert.alert('Error', e.message)
     } finally {
@@ -61,7 +62,7 @@ export default function PartidoDetalle() {
       </View>
 
       <Pressable style={[styles.btn, cargando && { opacity: 0.6 }]} onPress={onSubmit} disabled={cargando}>
-        <Text style={styles.btnText}>{cargando ? 'Guardando…' : 'Guardar pronóstico'}</Text>
+        <Text style={styles.btnText}>{cargando ? 'Guardando…' : 'Guardar y volver'}</Text>
       </Pressable>
     </View>
   )
