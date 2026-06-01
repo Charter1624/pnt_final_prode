@@ -4,25 +4,40 @@ import { useFocusEffect } from 'expo-router'
 import { getPartidos } from '../../api/partidos'
 import PartidoCard from '../../components/PartidoCard'
 
-// Agrupa los partidos por grupo (Grupo A..L) para SectionList; los que no tienen
-// grupo (eliminatorias) van al final.
+const FASE_LABEL = {
+  dieciseisavos: '16avos de final',
+  octavos: 'Octavos de final',
+  cuartos: 'Cuartos de final',
+  semifinal: 'Semifinal',
+  'tercer-puesto': '3er puesto',
+  final: 'Final',
+}
+const ORDEN_FASE = ['dieciseisavos', 'octavos', 'cuartos', 'semifinal', 'tercer-puesto', 'final']
+
+// Secciones: primero los grupos (A..L), después las fases de eliminatorias en orden.
 function armarSecciones(partidos) {
-  const porGrupo = {}
+  const map = {}
   for (const p of partidos) {
-    const g = p.equipoLocal?.grupo
-    const titulo = g ? `Grupo ${g}` : 'Eliminatorias'
-    if (!porGrupo[titulo]) porGrupo[titulo] = []
-    porGrupo[titulo].push(p)
+    let titulo
+    let orden
+    if (p.fase === 'grupos') {
+      const g = p.equipoLocal?.grupo ?? '?'
+      titulo = `Grupo ${g}`
+      orden = '0' + g
+    } else {
+      titulo = FASE_LABEL[p.fase] || p.fase
+      orden = '1' + ORDEN_FASE.indexOf(p.fase)
+    }
+    if (!map[titulo]) map[titulo] = { orden, data: [] }
+    map[titulo].data.push(p)
   }
 
-  const ordenarPartidos = (a, b) => new Date(a.fecha) - new Date(b.fecha)
-  const titulos = Object.keys(porGrupo).sort((a, b) => {
-    if (a === 'Eliminatorias') return 1
-    if (b === 'Eliminatorias') return -1
-    return a.localeCompare(b)
-  })
-
-  return titulos.map((title) => ({ title, data: porGrupo[title].sort(ordenarPartidos) }))
+  return Object.entries(map)
+    .sort((a, b) => (a[1].orden < b[1].orden ? -1 : a[1].orden > b[1].orden ? 1 : 0))
+    .map(([title, v]) => ({
+      title,
+      data: v.data.sort((x, y) => new Date(x.fecha) - new Date(y.fecha)),
+    }))
 }
 
 export default function Partidos() {
@@ -78,6 +93,6 @@ export default function Partidos() {
 const styles = StyleSheet.create({
   list: { padding: 12, backgroundColor: '#f5f5f5', flexGrow: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { fontSize: 16, fontWeight: '800', color: '#333', marginTop: 8, marginBottom: 8 },
+  header: { fontSize: 16, fontWeight: '800', color: '#333', marginTop: 12, marginBottom: 8 },
   empty: { textAlign: 'center', color: '#888', marginTop: 40 },
 })
