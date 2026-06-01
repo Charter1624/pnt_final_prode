@@ -7,7 +7,7 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: true }}>
       <Tabs.Screen name="index" options={{ title: 'Partidos' }} />
-      <Tabs.Screen name="ranking" options={{ title: 'Ranking' }} />
+      <Tabs.Screen name="ligas" options={{ title: 'Ligas' }} />
       <Tabs.Screen name="mis-pronosticos" options={{ title: 'Mis pronósticos' }} />
       <Tabs.Screen name="perfil" options={{ title: 'Perfil' }} />
       {/* El tab Admin solo aparece para el admin (href: null lo oculta) */}
