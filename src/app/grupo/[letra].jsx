@@ -3,29 +3,9 @@ import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-nativ
 import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router'
 import { getEquipos } from '../../api/equipos'
 import { getPartidos } from '../../api/partidos'
+import { tablaDeGrupo } from '../../utils/standings'
 import PartidoCard from '../../components/PartidoCard'
 import Bandera from '../../components/Bandera'
-
-// Posiciones del grupo, calculadas con los partidos ya jugados.
-function tablaDeGrupo(equipos, partidos) {
-  const stats = {}
-  equipos.forEach((e) => (stats[e._id] = { equipo: e, pj: 0, pts: 0, gf: 0, ga: 0 }))
-  for (const p of partidos) {
-    if (p.estado !== 'jugado') continue
-    const L = stats[p.equipoLocal?._id]
-    const V = stats[p.equipoVisitante?._id]
-    if (!L || !V) continue
-    L.pj++; V.pj++
-    L.gf += p.golesLocal; L.ga += p.golesVisitante
-    V.gf += p.golesVisitante; V.ga += p.golesLocal
-    if (p.golesLocal > p.golesVisitante) L.pts += 3
-    else if (p.golesLocal < p.golesVisitante) V.pts += 3
-    else { L.pts++; V.pts++ }
-  }
-  return Object.values(stats).sort(
-    (a, b) => b.pts - a.pts || b.gf - b.ga - (a.gf - a.ga) || b.gf - a.gf || a.equipo.nombre.localeCompare(b.equipo.nombre)
-  )
-}
 
 export default function GrupoDetalle() {
   const { letra } = useLocalSearchParams()
@@ -78,6 +58,7 @@ export default function GrupoDetalle() {
                 <Bandera codigo={r.equipo.codigoPais} size={20} />
                 <Text style={styles.eqNom} numberOfLines={1}>{r.equipo.nombre}</Text>
                 <Text style={styles.dato}>{r.pj} PJ</Text>
+                <Text style={styles.dato}>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</Text>
                 <Text style={styles.pts}>{r.pts}</Text>
               </View>
             ))}
@@ -99,6 +80,6 @@ const styles = StyleSheet.create({
   clasifica: { backgroundColor: '#eaf7ee' },
   pos: { width: 20, fontWeight: '800', color: '#555' },
   eqNom: { flex: 1, fontSize: 14, fontWeight: '600' },
-  dato: { fontSize: 12, color: '#888' },
+  dato: { fontSize: 12, color: '#888', minWidth: 28, textAlign: 'right' },
   pts: { fontSize: 15, fontWeight: '800', color: '#208AEF', minWidth: 26, textAlign: 'right' },
 })

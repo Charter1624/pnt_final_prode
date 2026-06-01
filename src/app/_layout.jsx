@@ -5,8 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider, useAuth } from '../context/AuthContext'
 
 // Layout raíz: provee la sesión y redirige según haya usuario o no.
-// - sin usuario y fuera de (auth)  -> manda al login
-// - con usuario y dentro de (auth) -> manda al home (tabs)
+// Rutas públicas (accesibles sin login): el grupo (auth) y la pantalla /legal.
 
 function Guard() {
   const { user, cargando } = useAuth()
@@ -16,7 +15,8 @@ function Guard() {
   useEffect(() => {
     if (cargando) return
     const enAuth = segments[0] === '(auth)'
-    if (!user && !enAuth) router.replace('/login')
+    const publica = enAuth || segments[0] === 'legal'
+    if (!user && !publica) router.replace('/login')
     else if (user && enAuth) router.replace('/')
   }, [user, cargando, segments])
 

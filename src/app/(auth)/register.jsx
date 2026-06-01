@@ -50,6 +50,11 @@ export default function Register() {
       <Link href="/login" style={styles.link}>
         ¿Ya tenés cuenta? Iniciá sesión
       </Link>
+
+      <Text style={styles.legal}>
+        Al registrarte aceptás los{' '}
+        <Link href="/legal" style={styles.legalLink}>Términos y la Política de privacidad</Link>.
+      </Text>
     </View>
   )
 }
@@ -62,4 +67,6 @@ const styles = StyleSheet.create({
   btnOff: { opacity: 0.6 },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link: { textAlign: 'center', color: '#208AEF', marginTop: 12 },
+  legal: { textAlign: 'center', color: '#999', fontSize: 12, marginTop: 16, lineHeight: 18 },
+  legalLink: { color: '#208AEF' },
 })

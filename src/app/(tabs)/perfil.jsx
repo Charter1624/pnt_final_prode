@@ -1,4 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native'
+import { Link } from 'expo-router'
 import { useAuth } from '../../context/AuthContext'
 
 export default function Perfil() {
@@ -16,6 +17,10 @@ export default function Perfil() {
       <Pressable style={styles.btn} onPress={logout}>
         <Text style={styles.btnText}>Cerrar sesión</Text>
       </Pressable>
+
+      <Link href="/legal" style={styles.legal}>
+        Términos y política de privacidad
+      </Link>
     </View>
   )
 }
@@ -29,4 +34,5 @@ const styles = StyleSheet.create({
   badge: { marginTop: 4, backgroundColor: '#ffe08a', color: '#7a5b00', fontWeight: '800', paddingHorizontal: 10, paddingVertical: 2, borderRadius: 6, fontSize: 12 },
   btn: { marginTop: 32, backgroundColor: '#e23b3b', borderRadius: 10, paddingVertical: 14, paddingHorizontal: 40 },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  legal: { marginTop: 24, color: '#208AEF', fontSize: 14 },
 })
