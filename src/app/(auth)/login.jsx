@@ -46,6 +46,9 @@ export default function Login() {
         <Text style={styles.btnText}>{cargando ? 'Entrando…' : 'Ingresar'}</Text>
       </Pressable>
 
+      <Link href="/forgot" style={styles.link}>
+        ¿Olvidaste tu contraseña?
+      </Link>
       <Link href="/register" style={styles.link}>
         ¿No tenés cuenta? Registrate
       </Link>
@@ -61,5 +64,5 @@ const styles = StyleSheet.create({
   btn: { backgroundColor: '#208AEF', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   btnOff: { opacity: 0.6 },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { textAlign: 'center', color: '#208AEF', marginTop: 12 },
+  link: { textAlign: 'center', color: '#208AEF', marginTop: 10 },
 })

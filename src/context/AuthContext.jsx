@@ -30,9 +30,10 @@ export function AuthProvider({ children }) {
     await authApi.logout()
     setUser(null)
   }
+  const actualizarFoto = async (profilePic) => setUser(await authApi.actualizarPerfil(profilePic))
 
   return (
-    <AuthContext.Provider value={{ user, cargando, login, register, logout }}>
+    <AuthContext.Provider value={{ user, cargando, login, register, logout, actualizarFoto }}>
       {children}
     </AuthContext.Provider>
   )
